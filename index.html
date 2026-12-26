@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Kitchen Menu</title>
+  <style>
+    :root {
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --primary-soft: #fef3c7;
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e8d8;
+      --success-bg: #ecfdf5;
+      --success-text: #047857;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; }
+    .container { max-width: 720px; margin: 0 auto; }
+
+    /* Top Nav */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; flex-wrap: wrap; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand h1 { margin: 0; color: var(--primary-dark); font-size: 1.45rem; }
+    .user-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: 0.2s;
+    }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+
+    /* Cards */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(180, 83, 9, 0.05);
+    }
+    .subtitle { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+    h2 { font-size: 1.15rem; margin: 0 0 12px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .col { flex: 1; min-width: 200px; }
+
+    select, input[type="text"], input[type="email"] {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      border: 1.5px solid #e5e7eb; font-size: 0.95rem; background: #fff;
+      transition: 0.2s;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px #fef3c7; }
+
+    /* Multi-select Dropdown */
+    .dropdown-wrap { position: relative; margin-bottom: 16px; }
+    .dropdown-trigger {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      border: 1.5px solid #e5e7eb; background: #fff; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem;
+    }
+    .dropdown-panel {
+      display: none; position: absolute; z-index: 50; width: 100%;
+      background: #fff; border: 1.5px solid var(--primary); border-radius: 12px;
+      margin-top: 6px; max-height: 240px; overflow-y: auto;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.08); padding: 8px;
+    }
+    .dropdown-panel.open { display: block; }
+    .dropdown-search { margin-bottom: 8px !important; padding: 8px 10px !important; }
+    .dropdown-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      border-radius: 8px; cursor: pointer; font-size: 0.92rem;
+    }
+    .dropdown-item:hover { background: var(--bg); }
+    .dropdown-item input { width: auto; accent-color: var(--primary); }
+    .selected-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      background: var(--primary-soft); color: var(--primary-dark);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+    }
+
+    /* Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .chip {
+      padding: 8px 14px; border-radius: 999px; border: 1.5px solid #e5e7eb;
+      background: #fff; cursor: pointer; font-size: 0.9rem; transition: 0.2s; user-select: none;
+    }
+    .chip.selected {
+      background: var(--primary-soft); border-color: var(--primary);
+      color: var(--primary-dark); font-weight: 600;
+    }
+    .add-box { display: flex; gap: 8px; margin-bottom: 16px; }
+    .add-box input { margin: 0; flex: 1; padding: 9px 12px; font-size: 0.9rem; }
+    .add-btn {
+      padding: 9px 14px; border-radius: 10px; border: 1.5px solid var(--primary);
+      background: #fff7ed; color: var(--primary-dark); font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .add-btn:hover { background: var(--primary); color: #fff; }
+
+    /* Primary CTA */
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: var(--primary); color: #fff; font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: #fff7ed; color: var(--primary-dark); border: 1.5px solid var(--primary);
+    }
+
+    /* Recipes */
+    .recipe-card { border-left: 5px solid var(--primary); }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: var(--success-bg); color: var(--success-text);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 8px;
+    }
+    .steps-box {
+      margin-top: 12px; padding: 14px; background: var(--bg); border-radius: 12px; display: none;
+    }
+    .step-item {
+      display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; font-size: 0.95rem;
+    }
+    .step-item input { width: auto; margin-top: 4px; accent-color: var(--primary); }
+    .toggle-steps {
+      background: #fff; border: 1.5px solid var(--primary); color: var(--primary-dark);
+      padding: 7px 14px; border-radius: 9px; cursor: pointer; font-weight: 600; margin-top: 8px;
+    }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1f2937; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.88rem; display: none; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">
+        <span style="font-size:1.6rem;">🍲</span>
+        <h1 id="t_appTitle">Smart Kitchen Menu</h1>
+      </div>
+      <div class="user-actions">
+        <span id="userBadge" class="hidden" style="font-size:0.85rem; color:var(--muted); font-weight:600;"></span>
+        <button id="editPrefsBtn" class="pill-btn hidden" onclick="showPage('onboarding')">⚙️ <span id="t_editPrefs">Preferences</span></button>
+        <button id="logoutBtn" class="pill-btn hidden" onclick="logout()">🚪 <span id="t_logout">Logout</span></button>
+      </div>
+    </div>
+
+    <!-- PAGE 1: ONBOARDING & LOGIN -->
+    <div id="page-onboarding" class="card">
+      <h2 id="t_welcome">Welcome! Let's personalize your kitchen</h2>
+      <p class="subtitle" id="t_welcomeSub">Sign in to save your language, state, and family favorite foods permanently.</p>
+
+      <div class="row">
+        <div class="col">
+          <label id="t_langLabel">Language</label>
+          <select id="language" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="te">తెలుగు (Telugu)</option>
+            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+          </select>
+        </div>
+        <div class="col">
+          <label id="t_stateLabel">State / Cuisine</label>
+          <select id="state">
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Andhra / Telangana">Andhra / Telangana</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="North India">North India</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label id="t_userLabel">Your Name / Username (to save your data)</label>
+          <input type="text" id="username" placeholder="e.g., Priya / Amma" />
+        </div>
+      </div>
+
+      <!-- Vast Food Items Multi-Select Dropdown -->
+      <label id="t_favLabel">Select foods your family regularly loves</label>
+      <div class="dropdown-wrap">
+        <div class="dropdown-trigger" onclick="toggleDropdown()">
+          <span id="t_dropdownPlaceholder">Tap to search & choose favorite dishes...</span>
+          <span>▼</span>
+        </div>
+        <div id="foodDropdownPanel" class="dropdown-panel">
+          <input type="text" id="foodSearch" class="dropdown-search" placeholder="Search dishes..." oninput="renderFoodDropdown()" />
+          <div id="foodDropdownList"></div>
+        </div>
+        <div id="selectedFoodTags" class="selected-tags"></div>
+      </div>
+
+      <button class="btn" onclick="saveAndContinue()" id="t_saveBtn">Save & Go to My Kitchen →</button>
+    </div>
+
+    <!-- PAGE 2: KITCHEN INVENTORY & MENU -->
+    <div id="page-kitchen" class="hidden">
+      <div class="card">
+        <h2 id="t_kitchenTitle">What's in your kitchen today?</h2>
+        <p class="subtitle" id="t_kitchenSub">Tap the vegetables and dals you have, then generate your menu.</p>
+
+        <label id="t_veggiesLabel">Veggies</label>
+        <div class="chips" id="veggieChips"></div>
+        <div class="add-box">
+          <input type="text" id="newVeggieInput" />
+          <button class="add-btn" type="button" onclick="addCustomChip('newVeggieInput', 'veggieChips', '🥦')">+ <span class="t_add">Add</span></button>
+        </div>
+
+        <label id="t_dalsLabel">Dals</label>
+        <div class="chips" id="dalChips"></div>
+        <div class="add-box">
+          <input type="text" id="newDalInput" />
+          <button class="add-btn" type="button" onclick="addCustomChip('newDalInput', 'dalChips', '🫘')">+ <span class="t_add">Add</span></button>
+        </div>
+
+        <button class="btn" onclick="generateMenu()" id="t_generateBtn">Generate Today's Menu</button>
+      </div>
+
+      <div id="results"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ---------------- 1. FULL TRANSLATIONS (i18n) ----------------
+    const I18N = {
+      en: {
+        appTitle: "Smart Kitchen Menu",
+        editPrefs: "Preferences",
+        logout: "Logout",
+        welcome: "Welcome! Let's personalize your kitchen",
+        welcomeSub: "Sign in to save your language, state, and family favorite foods permanently.",
+        langLabel: "Language",
+        stateLabel: "State / Cuisine",
+        userLabel: "Your Name / Username (to save your data)",
+        favLabel: "Select foods your family regularly loves",
+        dropdownPlaceholder: "Tap to search & choose favorite dishes...",
+        searchDish: "Search dishes...",
+        saveBtn: "Save & Go to My Kitchen →",
+        kitchenTitle: "What's in your kitchen today?",
+        kitchenSub: "Tap the vegetables and dals you have, then generate your menu.",
+        veggiesLabel: "Veggies",
+        dalsLabel: "Dals",
+        addVeggiePh: "Add another veggie (e.g., Okra, Cabbage)",
+        addDalPh: "Add another dal (e.g., Masoor Dal)",
+        add: "Add",
+        generateBtn: "Generate Today's Menu",
+        showSteps: "👩‍🍳 Show Cooking Steps",
+        hideSteps: "Hide Steps",
+        match: "Ingredient Match",
+        uses: "Uses",
+        items: "recipe items",
+        region: "Region",
+        step: "Step",
+        noMatch: "No matches yet — try selecting or adding a few more veggies or dals!",
+        savedToast: "Preferences saved permanently!",
+        veggies: {
+          potato: "🥔 Potato", tomato: "🍅 Tomato", onion: "🧅 Onion", beans: "🫛 Beans",
+          carrot: "🥕 Carrot", brinjal: "🍆 Brinjal", drumstick: "🌿 Drumstick",
+          spinach: "🥬 Spinach", okra: "🌿 Okra (Bhindi)", cabbage: "🥬 Cabbage"
+        },
+        dals: {
+          "toor dal": "🟡 Toor Dal", "moong dal": "🟢 Moong Dal",
+          "chana dal": "🟠 Chana Dal", "urad dal": "⚪ Urad Dal", "masoor dal": "🔴 Masoor Dal"
+        }
+      },
+      ta: {
+        appTitle: "ஸ்மார்ட் கிச்சன் மெனு",
+        editPrefs: "அமைப்புகள்",
+        logout: "வெளியேறு",
+        welcome: "வருக! உங்கள் சமையலறையை அமைப்போம்",
+        welcomeSub: "உங்கள் மொழி, மாநிலம் மற்றும் குடும்பம் விரும்பும் உணவுகளை நிரந்தரமாக சேமிக்க உள்நுழையவும்.",
+        langLabel: "மொழி",
+        stateLabel: "மாநிலம் / உணவு வகை",
+        userLabel: "உங்கள் பெயர் (தரவை சேமிக்க)",
+        favLabel: "உங்கள் குடும்பம் வழக்கமாக விரும்பும் உணவுகளை தேர்ந்தெடுக்கவும்",
+        dropdownPlaceholder: "விருப்பமான உணவுகளை தேர்ந்தெடுக்க தட்டவும்...",
+        searchDish: "உணவுகளைத் தேடு...",
+        saveBtn: "சேமித்து சமையலறைக்குச் செல்லவும் →",
+        kitchenTitle: "இன்று உங்கள் சமையலறையில் என்ன உள்ளது?",
+        kitchenSub: "உங்களிடம் உள்ள காய்கறிகள் மற்றும் பருப்புகளை தேர்ந்தெடுத்து மெனுவை உருவாக்கவும்.",
+        veggiesLabel: "காய்கறிகள்",
+        dalsLabel: "பருப்பு வகைகள்",
+        addVeggiePh: "வேறு காய்கறி சேர்க்கவும் (உதா: வெண்டைக்காய்)",
+        addDalPh: "வேறு பருப்பு சேர்க்கவும் (உதா: மசூர் பருப்பு)",
+        add: "சேர்",
+        generateBtn: "இன்றைய மெனுவை உருவாக்கு",
+        showSteps: "👩‍🍳 சமையல் முறைகளைக் காட்டு",
+        hideSteps: "முறைகளை மறை",
+        match: "பொருட்கள் பொருத்தம்",
+        uses: "பயன்படுத்துகிறது",
+        items: "பொருட்கள்",
+        region: "பகுதி",
+        step: "படி",
+        noMatch: "பொருத்தம் இல்லை — இன்னும் சில காய்கறிகள் அல்லது பருப்புகளை தேர்ந்தெடுக்கவும்!",
+        savedToast: "உங்கள் விருப்பங்கள் நிரந்தரமாக சேமிக்கப்பட்டன!",
+        veggies: {
+          potato: "🥔 உருளைக்கிழங்கு", tomato: "🍅 தக்காளி", onion: "🧅 வெங்காயம்", beans: "🫛 பீன்ஸ்",
+          carrot: "🥕 கேரட்", brinjal: "🍆 கத்திரிக்காய்", drumstick: "🌿 முருங்கைக்காய்",
+          spinach: "🥬 கீரை", okra: "🌿 வெண்டைக்காய்", cabbage: "🥬 முட்டைக்கோஸ்"
+        },
+        dals: {
+          "toor dal": "🟡 துவரம் பருப்பு", "moong dal": "🟢 பாசிப்பருப்பு",
+          "chana dal": "🟠 கடலைப்பருப்பு", "urad dal": "⚪ உளுத்தம் பருப்பு", "masoor dal": "🔴 மசூர் பருப்பு"
+        }
+      },
+      te: {
+        appTitle: "స్మార్ట్ కిచెన్ మెనూ",
+        editPrefs: "సెట్టింగ్‌లు",
+        logout: "లాగౌట్",
+        welcome: "స్వాగతం! మీ వంటగదిని సిద్ధం చేద్దాం",
+        welcomeSub: "మీ భాష, రాష్ట్రం మరియు కుటుంబానికి ఇష్టమైన వంటకాలను శాశ్వతంగా సేవ్ చేసుకోవడానికి సైన్ ఇన్ చేయండి.",
+        langLabel: "భాష",
+        stateLabel: "రాష్ట్రం / వంట శైలి",
+        userLabel: "మీ పేరు (డేటా సేవ్ చేయడానికి)",
+        favLabel: "మీ కుటుంబం తరచుగా ఇష్టపడే వంటకాలను ఎంచుకోండి",
+        dropdownPlaceholder: "ఇష్టమైన వంటకాలను వెతికి ఎంచుకోండి...",
+        searchDish: "వంటకాలను వెతకండి...",
+        saveBtn: "సేవ్ చేసి వంటగదికి వెళ్లండి →",
+        kitchenTitle: "ఈరోజు మీ వంటగదిలో ఏమున్నాయి?",
+        kitchenSub: "మీ దగ్గర ఉన్న కూరగాయలు మరియు పప్పులను ఎంచుకుని మెనూ తయారు చేయండి.",
+        veggiesLabel: "కూరగాయలు",
+        dalsLabel: "పప్పులు",
+        addVeggiePh: "మరో కూరగాయను జోడించండి (ఉదా: బెండకాయ)",
+        addDalPh: "మరో పప్పును జోడించండి (ఉదా: మసూర్ దాల్)",
+        add: "జోడించు",
+        generateBtn: "ఈరోజు మెనూ తయారు చేయండి",
+        showSteps: "👩‍🍳 వండే విధానం చూడండి",
+        hideSteps: "విధానం దాచు",
+        match: "పదార్థాల సరిపోలిక",
+        uses: "ఉపయోగించేవి",
+        items: "పదార్థాలు",
+        region: "ప్రాంతం",
+        step: "దశ",
+        noMatch: "ఇంకా సరిపోలికలు లేవు — మరిన్ని కూరగాయలు లేదా పప్పులు ఎంచుకోండి!",
+        savedToast: "మీ ఎంపికలు శాశ్వతంగా సేవ్ అయ్యాయి!",
+        veggies: {
+          potato: "🥔 బంగాళాదుంప", tomato: "🍅 టమాటా", onion: "🧅 ఉల్లిపాయ", beans: "🫛 బీన్స్",
+          carrot: "🥕 క్యారెట్", brinjal: "🍆 వంకాయ", drumstick: "🌿 మునగకాయ",
+          spinach: "🥬 పాలకూర", okra: "🌿 బెండకాయ", cabbage: "🥬 క్యాబేజీ"
+        },
+        dals: {
+          "toor dal": "🟡 కందిపప్పు", "moong dal": "🟢 పెసరపప్పు",
+          "chana dal": "🟠 శనగపప్పు", "urad dal": "⚪ మినపప్పు", "masoor dal": "🔴 ఎర్ర పప్పు"
+        }
+      },
+      kn: {
+        appTitle: "ಸ್ಮಾರ್ಟ್ ಕಿಚನ್ ಮೆನು",
+        editPrefs: "ಆಯ್ಕೆಗಳು",
+        logout: "ಲಾಗ್ ಔಟ್",
+        welcome: "ಸ್ವಾಗತ! ನಿಮ್ಮ ಅಡುಗೆಮನೆಯನ್ನು ಸಿದ್ಧಪಡಿಸೋಣ",
+        welcomeSub: "ನಿಮ್ಮ ಭಾಷೆ, ರಾಜ್ಯ ಮತ್ತು ಕುಟುಂಬ ಇಷ್ಟಪಡುವ ಆಹಾರಗಳನ್ನು ಶಾಶ್ವತವಾಗಿ ಉಳಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+        langLabel: "ಭಾಷೆ",
+        stateLabel: "ರಾಜ್ಯ / ಅಡುಗೆ ಶೈಲಿ",
+        userLabel: "ನಿಮ್ಮ ಹೆಸರು (ಮಾಹಿತಿ ಉಳಿಸಲು)",
+        favLabel: "ನಿಮ್ಮ ಕುಟುಂಬ ನಿಯಮಿತವಾಗಿ ಇಷ್ಟಪಡುವ ಆಹಾರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        dropdownPlaceholder: "ಇಷ್ಟದ ಆಹಾರಗಳನ್ನು ಹುಡುಕಿ ಮತ್ತು ಆಯ್ಕೆಮಾಡಿ...",
+        searchDish: "ಆಹಾರ ಹುಡುಕಿ...",
+        saveBtn: "ಉಳಿಸಿ ಅಡುಗೆಮನೆಗೆ ಹೋಗಿ →",
+        kitchenTitle: "ಇಂದು ನಿಮ್ಮ ಅಡುಗೆಮನೆಯಲ್ಲಿ ಏನಿದೆ?",
+        kitchenSub: "ಲಭ್ಯವಿರುವ ತರಕಾರಿಗಳು ಮತ್ತು ಬೇಳೆಗಳನ್ನು ಆರಿಸಿ, ಮೆನು ಪಡೆಯಿರಿ.",
+        veggiesLabel: "ತರಕಾರಿಗಳು",
+        dalsLabel: "ಬೇಳೆಗಳು",
+        addVeggiePh: "ಇನ್ನೊಂದು ತರಕಾರಿ ಸೇರಿಸಿ (ಉದಾ: ಬೆಂಡೆಕಾಯಿ)",
+        addDalPh: "ಇನ್ನೊಂದು ಬೇಳೆ ಸೇರಿಸಿ (ಉದಾ: ಮಸೂರ್ ದಾಲ್)",
+        add: "ಸೇರಿಸಿ",
+        generateBtn: "ಇಂದಿನ ಮೆನು ತಯಾರಿಸಿ",
+        showSteps: "👩‍🍳 ಅಡುಗೆ ವಿಧಾನ ತೋರಿಸಿ",
+        hideSteps: "ವಿಧಾನ ಮರೆಮಾಡಿ",
+        match: "ಸಾಮಗ್ರಿ ಹೊಂದಾಣಿಕೆ",
+        uses: "ಬಳಸುತ್ತದೆ",
+        items: "ಸಾಮಗ್ರಿಗಳು",
+        region: "ಪ್ರದೇಶ",
+        step: "ಹಂತ",
+        noMatch: "ಹೊಂದಾಣಿಕೆ ಕಂಡುಬಂದಿಲ್ಲ — ಇನ್ನಷ್ಟು ತರಕಾರಿ ಅಥವಾ ಬೇಳೆಗಳನ್ನು ಆರಿಸಿ!",
+        savedToast: "ನಿಮ್ಮ ಆಯ್ಕೆಗಳು ಶಾಶ್ವತವಾಗಿ ಉಳಿಸಲ್ಪಟ್ಟಿವೆ!",
+        veggies: {
+          potato: "🥔 ಆಲೂಗಡ್ಡೆ", tomato: "🍅 ಟೊಮೆಟೊ", onion: "🧅 ಈರುಳ್ಳಿ", beans: "🫛 ಬೀನ್ಸ್",
+          carrot: "🥕 ಕ್ಯಾರೆಟ್", brinjal: "🍆 ಬದನೆಕಾಯಿ", drumstick: "🌿 ನುಗ್ಗೆಕಾಯಿ",
+          spinach: "🥬 ಸೊಪ್ಪು", okra: "🌿 ಬೆಂಡೆಕಾಯಿ", cabbage: "🥬 ಎಲೆಕೋಸು"
+        },
+        dals: {
+          "toor dal": "🟡 ತೊಗರಿ ಬೇಳೆ", "moong dal": "🟢 ಹೆಸರು ಬೇಳೆ",
+          "chana dal": "🟠 ಕಡಲೆ ಬೇಳೆ", "urad dal": "⚪ ಉದ್ದಿನ ಬೇಳೆ", "masoor dal": "🔴 ಮಸೂರ್ ದಾಲ್"
+        }
+      },
+      hi: {
+        appTitle: "स्मार्ट किचन मेनू",
+        editPrefs: "सेटिंग्स",
+        logout: "लॉगआउट",
+        welcome: "स्वागत है! आइए अपनी रसोई सेट करें",
+        welcomeSub: "अपनी भाषा, राज्य और परिवार के पसंदीदा खाने हमेशा के लिए सेव करने हेतु साइन इन करें।",
+        langLabel: "भाषा",
+        stateLabel: "राज्य / व्यंजन",
+        userLabel: "आपका नाम (डेटा सेव करने के लिए)",
+        favLabel: "वे व्यंजन चुनें जो आपका परिवार नियमित रूप से पसंद करता है",
+        dropdownPlaceholder: "पसंदीदा व्यंजन खोजें और चुनें...",
+        searchDish: "व्यंजन खोजें...",
+        saveBtn: "सेव करें और किचन में जाएं →",
+        kitchenTitle: "आज आपकी रसोई में क्या है?",
+        kitchenSub: "उपलब्ध सब्ज़ियाँ और दालें चुनें और आज का मेनू बनाएं।",
+        veggiesLabel: "सब्ज़ियाँ",
+        dalsLabel: "दालें",
+        addVeggiePh: "दूसरी सब्ज़ी जोड़ें (जैसे: भिंडी, गोभी)",
+        addDalPh: "दूसरी दाल जोड़ें (जैसे: मसूर दाल)",
+        add: "जोड़ें",
+        generateBtn: "आज का मेनू बनाएं",
+        showSteps: "👩‍🍳 बनाने की विधि देखें",
+        hideSteps: "विधि छिपाएं",
+        match: "सामग्री मिलान",
+        uses: "उपयोग",
+        items: "सामग्री",
+        region: "क्षेत्र",
+        step: "चरण",
+        noMatch: "कोई मिलान नहीं मिला — कृपया कुछ और सब्ज़ियाँ या दालें चुनें!",
+        savedToast: "आपकी पसंद हमेशा के लिए सेव हो गई!",
+        veggies: {
+          potato: "🥔 आलू", tomato: "🍅 टमाटर", onion: "🧅 प्याज", beans: "🫛 बीन्स",
+          carrot: "🥕 गाजर", brinjal: "🍆 बैंगन", drumstick: "🌿 सहजन",
+          spinach: "🥬 पालक", okra: "🌿 भिंडी", cabbage: "🥬 पत्ता गोभी"
+        },
+        dals: {
+          "toor dal": "🟡 अरहर दाल", "moong dal": "🟢 मूंग दाल",
+          "chana dal": "🟠 चना दाल", "urad dal": "⚪ उड़द दाल", "masoor dal": "🔴 मसूर दाल"
+        }
+      }
+    };
+
+    // ---------------- 2. VAST DROPDOWN MENU OF FOODS ----------------
+    const ALL_FOOD_OPTIONS = [
+      "Sambar", "Rasam", "Kara Kuzhambu", "Vatha Kuzhambu", "Vegetable Birinji",
+      "Egg Gravy (Muttai Kuzhambu)", "Kootu", "Poriyal", "Curd Rice", "Lemon Rice",
+      "Pongal", "Idli & Chutney", "Dosa", "Upma", "Bele Saaru", "Bisi Bele Bath",
+      "Aloo Beans Palya", "Ragi Mudde", "Dal Tadka", "Dal Fry", "Rajma Chawal",
+      "Chole Masala", "Paneer Butter Masala", "Aloo Gobi", "Bhindi Masala",
+      "Poha / Avalakki", "Pav Bhaji", "Pappu (Andhra Dal)", "Avakaya Rice",
+      "Sambar Rice", "Vegetable Kurma", "Chapati & Gravy", "Pesarattu", "Appam & Stew"
+    ];
+
+    // ---------------- 3. RECIPE DATABASE ----------------
+    const RECIPES = [
+      {
+        id: 1, name: "Sambar (Tamil Style)", state: "Tamil Nadu", meal_type: "Lunch",
+        veggies: ["carrot", "tomato", "onion", "potato", "drumstick", "brinjal"], dals: ["toor dal"], prep_time: "30 mins",
+        steps: [
+          "Pressure cook 1/2 cup toor dal with turmeric until soft and mash well.",
+          "Boil chopped veggies with water and salt until tender.",
+          "Add tamarind extract and 2 tsp sambar powder; boil for 5 minutes.",
+          "Pour in mashed dal and simmer for 5 minutes.",
+          "Temper with mustard seeds, fenugreek, curry leaves, and dry red chilli."
+        ]
+      },
+      {
+        id: 2, name: "Kara Kuzhambu", state: "Tamil Nadu", meal_type: "Lunch",
+        veggies: ["onion", "tomato", "brinjal", "potato"], dals: [], prep_time: "30 mins",
+        steps: [
+          "Soak tamarind in warm water and extract the juice.",
+          "Heat sesame oil; temper mustard seeds, fenugreek, and curry leaves.",
+          "Sauté onion and garlic, then add tomato until mushy.",
+          "Add brinjal/potato, turmeric, sambar powder, and red chilli powder.",
+          "Add tamarind water and salt; simmer until oil separates."
+        ]
+      },
+      {
+        id: 3, name: "Tomato Rasam", state: "Tamil Nadu", meal_type: "Lunch / Dinner",
+        veggies: ["tomato"], dals: ["toor dal"], prep_time: "15 mins",
+        steps: [
+          "Crush black pepper, cumin seeds, and garlic coarsely.",
+          "Squeeze tomatoes into diluted tamarind water with salt and turmeric.",
+          "Boil for 5 minutes, then add cooked dal water.",
+          "Add crushed pepper-cumin mix and turn off heat as it froths.",
+          "Temper with mustard seeds, curry leaves, and hing in ghee."
+        ]
+      },
+      {
+        id: 4, name: "Vegetable Birinji", state: "Tamil Nadu", meal_type: "Lunch / Dinner",
+        veggies: ["onion", "tomato", "carrot", "beans", "potato"], dals: [], prep_time: "35 mins",
+        steps: [
+          "Soak 1 cup rice for 15 minutes and drain.",
+          "Heat oil/ghee in cooker; add bay leaf, cinnamon, clove, cardamom.",
+          "Sauté onion, green chillies, ginger-garlic paste, mint, and tomato.",
+          "Add carrot, beans, potato, spices, and curd; sauté 2 minutes.",
+          "Add rice and 2 cups water. Pressure cook for 2 whistles."
+        ]
+      },
+      {
+        id: 5, name: "Egg Gravy (Muttai Kuzhambu)", state: "Tamil Nadu", meal_type: "Lunch / Dinner",
+        veggies: ["onion", "tomato"], dals: [], prep_time: "25 mins",
+        steps: [
+          "Boil 3–4 eggs, peel, and make small slits.",
+          "Sauté fennel seeds, curry leaves, and chopped onion till golden.",
+          "Add ginger-garlic paste and tomato; cook till soft.",
+          "Add turmeric, chilli, coriander powder, salt, and water; simmer 8 minutes.",
+          "Add boiled eggs and cook 3–5 minutes on low heat."
+        ]
+      },
+      {
+        id: 6, name: "Karnataka Bele Saaru", state: "Karnataka", meal_type: "Lunch",
+        veggies: ["tomato", "onion"], dals: ["toor dal"], prep_time: "25 mins",
+        steps: [
+          "Pressure cook toor dal with tomato and turmeric for 3 whistles.",
+          "Heat oil/ghee; add mustard seeds, curry leaves, and onion.",
+          "Sauté till soft, then add mashed dal and 1 cup water.",
+          "Add sambar/rasam powder and salt; simmer 5–7 minutes.",
+          "Garnish with coriander and serve with rice."
+        ]
+      },
+      {
+        id: 7, name: "Aloo Beans Palya", state: "Karnataka", meal_type: "Lunch",
+        veggies: ["potato", "beans", "onion"], dals: [], prep_time: "20 mins",
+        steps: [
+          "Chop potatoes and beans into small cubes.",
+          "Temper mustard seeds, urad dal, and curry leaves in oil.",
+          "Sauté onion for 2 minutes until translucent.",
+          "Add potatoes, beans, salt, and turmeric; cook covered 10–12 minutes.",
+          "Mix in grated coconut and turn off heat."
+        ]
+      },
+      {
+        id: 8, name: "Dal Tadka", state: "North India", meal_type: "Dinner",
+        veggies: ["tomato", "onion"], dals: ["toor dal", "moong dal"], prep_time: "25 mins",
+        steps: [
+          "Pressure cook dal with water, salt, and turmeric for 3 whistles.",
+          "Heat ghee in a pan; splutter cumin seeds.",
+          "Sauté onion till golden, then add tomato and red chilli powder.",
+          "Cook until soft and pour over the cooked dal.",
+          "Simmer for 3 minutes and serve hot."
+        ]
+      },
+      {
+        id: 9, name: "Tomato Poha / Avalakki", state: "Maharashtra", meal_type: "Breakfast",
+        veggies: ["onion", "tomato", "potato"], dals: [], prep_time: "15 mins",
+        steps: [
+          "Rinse poha in a colander and drain for 5 minutes.",
+          "Heat oil; add mustard seeds, cumin, and peanuts.",
+          "Sauté onion and diced potato till tender.",
+          "Add turmeric, salt, and poha; toss gently 3 minutes.",
+          "Finish with lemon juice and coriander."
+        ]
+      }
+    ];
+
+    // ---------------- 4. APP STATE & PERSISTENT DB (localStorage) ----------------
+    const DB_KEY = "smart_kitchen_user_db";
+    let currentLang = "en";
+    let selectedFavFoods = new Set();
+
+    function initApp() {
+      const saved = JSON.parse(localStorage.getItem(DB_KEY) || "null");
+      if (saved) {
+        currentLang = saved.language || "en";
+        document.getElementById("language").value = currentLang;
+        document.getElementById("state").value = saved.state || "Tamil Nadu";
+        document.getElementById("username").value = saved.username || "";
+        selectedFavFoods = new Set(saved.favoriteFoods || []);
+        applyLanguage(currentLang);
+        renderFoodDropdown();
+        renderSelectedTags();
+        showPage("kitchen");
+      } else {
+        applyLanguage("en");
+        renderFoodDropdown();
+        showPage("onboarding");
+      }
+    }
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      applyLanguage(lang);
+    }
+
+    function applyLanguage(lang) {
+      const t = I18N[lang] || I18N.en;
+      document.getElementById("t_appTitle").textContent = t.appTitle;
+      document.getElementById("t_editPrefs").textContent = t.editPrefs;
+      document.getElementById("t_logout").textContent = t.logout;
+      document.getElementById("t_welcome").textContent = t.welcome;
+      document.getElementById("t_welcomeSub").textContent = t.welcomeSub;
+      document.getElementById("t_langLabel").textContent = t.langLabel;
+      document.getElementById("t_stateLabel").textContent = t.stateLabel;
+      document.getElementById("t_userLabel").textContent = t.userLabel;
+      document.getElementById("t_favLabel").textContent = t.favLabel;
+      document.getElementById("t_dropdownPlaceholder").textContent = t.dropdownPlaceholder;
+      document.getElementById("foodSearch").placeholder = t.searchDish;
+      document.getElementById("t_saveBtn").textContent = t.saveBtn;
+      document.getElementById("t_kitchenTitle").textContent = t.kitchenTitle;
+      document.getElementById("t_kitchenSub").textContent = t.kitchenSub;
+      document.getElementById("t_veggiesLabel").textContent = t.veggiesLabel;
+      document.getElementById("t_dalsLabel").textContent = t.dalsLabel;
+      document.getElementById("newVeggieInput").placeholder = t.addVeggiePh;
+      document.getElementById("newDalInput").placeholder = t.addDalPh;
+      document.getElementById("t_generateBtn").textContent = t.generateBtn;
+      document.querySelectorAll(".t_add").forEach(el => el.textContent = t.add);
+
+      renderChips("veggieChips", t.veggies);
+      renderChips("dalChips", t.dals);
+    }
+
+    function renderChips(containerId, map) {
+      const container = document.getElementById(containerId);
+      const selectedNow = new Set(getSelected(containerId));
+      container.innerHTML = Object.entries(map).map(([val, label]) => `
+        <div class="chip ${selectedNow.has(val) ? 'selected' : ''}" data-val="${val}">${label}</div>
+      `).join("");
+    }
+
+    function toggleDropdown() {
+      document.getElementById("foodDropdownPanel").classList.toggle("open");
+    }
+
+    function renderFoodDropdown() {
+      const query = document.getElementById("foodSearch").value.toLowerCase();
+      const list = document.getElementById("foodDropdownList");
+      const filtered = ALL_FOOD_OPTIONS.filter(f => f.toLowerCase().includes(query));
+      list.innerHTML = filtered.map(food => `
+        <label class="dropdown-item">
+          <input type="checkbox" ${selectedFavFoods.has(food) ? 'checked' : ''} onchange="toggleFavFood('${food}')" />
+          <span>${food}</span>
+        </label>
+      `).join("");
+    }
+
+    function toggleFavFood(food) {
+      if (selectedFavFoods.has(food)) selectedFavFoods.delete(food);
+      else selectedFavFoods.add(food);
+      renderSelectedTags();
+    }
+
+    function renderSelectedTags() {
+      const container = document.getElementById("selectedFoodTags");
+      container.innerHTML = Array.from(selectedFavFoods).map(f => `<span class="tag">${f}</span>`).join("");
+    }
+
+    function saveAndContinue() {
+      const username = document.getElementById("username").value.trim() || "Home Chef";
+      const userData = {
+        username,
+        language: document.getElementById("language").value,
+        state: document.getElementById("state").value,
+        favoriteFoods: Array.from(selectedFavFoods)
+      };
+      localStorage.setItem(DB_KEY, JSON.stringify(userData));
+      showToast((I18N[currentLang] || I18N.en).savedToast);
+      showPage("kitchen");
+    }
+
+    function showPage(page) {
+      const isKitchen = page === "kitchen";
+      document.getElementById("page-onboarding").classList.toggle("hidden", isKitchen);
+      document.getElementById("page-kitchen").classList.toggle("hidden", !isKitchen);
+      document.getElementById("editPrefsBtn").classList.toggle("hidden", !isKitchen);
+      document.getElementById("logoutBtn").classList.toggle("hidden", !isKitchen);
+
+      const saved = JSON.parse(localStorage.getItem(DB_KEY) || "null");
+      const badge = document.getElementById("userBadge");
+      if (isKitchen && saved) {
+        badge.textContent = `👤 ${saved.username} (${saved.state})`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(DB_KEY);
+      selectedFavFoods.clear();
+      renderSelectedTags();
+      renderFoodDropdown();
+      showPage("onboarding");
+    }
+
+    document.addEventListener("click", (e) => {
+      if (e.target.classList.contains("chip")) e.target.classList.toggle("selected");
+      if (!e.target.closest(".dropdown-wrap")) {
+        document.getElementById("foodDropdownPanel").classList.remove("open");
+      }
+    });
+
+    function addCustomChip(inputId, containerId, emoji) {
+      const input = document.getElementById(inputId);
+      const rawVal = input.value.trim();
+      if (!rawVal) return;
+      const lowerVal = rawVal.toLowerCase();
+      const container = document.getElementById(containerId);
+      const existing = Array.from(container.querySelectorAll(".chip")).find(el => el.dataset.val === lowerVal);
+      if (existing) existing.classList.add("selected");
+      else {
+        const chip = document.createElement("div");
+        chip.className = "chip selected";
+        chip.dataset.val = lowerVal;
+        chip.textContent = `${emoji} ${rawVal}`;
+        container.appendChild(chip);
+      }
+      input.value = "";
+    }
+
+    function getSelected(containerId) {
+      return Array.from(document.querySelectorAll(`#${containerId} .chip.selected`)).map(el => el.dataset.val.toLowerCase());
+    }
+
+    function generateMenu() {
+      const t = I18N[currentLang] || I18N.en;
+      const saved = JSON.parse(localStorage.getItem(DB_KEY) || "{}");
+      const state = saved.state || document.getElementById("state").value;
+      const favFoods = (saved.favoriteFoods || []).map(f => f.toLowerCase());
+      const userVeggies = new Set(getSelected("veggieChips"));
+      const userDals = new Set(getSelected("dalChips"));
+
+      const scored = RECIPES.map(recipe => {
+        const allReq = [...recipe.veggies, ...recipe.dals];
+        const matched = allReq.filter(i => userVeggies.has(i) || userDals.has(i));
+        const ratio = allReq.length ? matched.length / allReq.length : 0;
+        let score = ratio * 60;
+        if (recipe.state.toLowerCase() === state.toLowerCase()) score += 25;
+        if (favFoods.some(ff => recipe.name.toLowerCase().includes(ff) || ff.includes(recipe.name.toLowerCase()))) score += 15;
+        return { ...recipe, match_percent: Math.round(ratio * 100), matched_count: matched.length, total_req: allReq.length, score };
+      })
+      .filter(r => r.matched_count > 0 || r.state.toLowerCase() === state.toLowerCase())
+      .sort((a, b) => b.score - a.score);
+
+      const container = document.getElementById("results");
+      if (!scored.length) {
+        container.innerHTML = `<div class="card">${t.noMatch}</div>`;
+        return;
+      }
+
+      container.innerHTML = scored.map((item, idx) => `
+        <div class="card recipe-card">
+          <div class="badge">${item.meal_type} • ${item.match_percent}% ${t.match} • ${item.prep_time}</div>
+          <h2 style="margin-bottom:4px;">${item.name}</h2>
+          <p style="margin:0; font-size:0.85rem; color:var(--muted);">
+            ${t.region}: ${item.state} | ${t.uses} ${item.matched_count}/${item.total_req} ${t.items}
+          </p>
+          <button class="toggle-steps" type="button" onclick="toggleSteps(${idx}, this)">${t.showSteps}</button>
+          <div class="steps-box" id="steps-${idx}">
+            ${item.steps.map((step, i) => `
+              <div class="step-item">
+                <input type="checkbox" />
+                <span><strong>${t.step} ${i + 1}:</strong> ${step}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+      container.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function toggleSteps(idx, btn) {
+      const t = I18N[currentLang] || I18N.en;
+      const el = document.getElementById(`steps-${idx}`);
+      const isOpen = el.style.display === "block";
+      el.style.display = isOpen ? "none" : "block";
+      btn.textContent = isOpen ? t.showSteps : t.hideSteps;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 2600);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
