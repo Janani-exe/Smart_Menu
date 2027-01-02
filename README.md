@@ -1,4 +1,4 @@
-# 🍲 Smart Kitchen Menu (`v1.0.02`)
+# 🍲 Smart Kitchen Menu 
 
 **Smart Kitchen Menu** is a warm, mobile-first, zero-build-step Indian kitchen meal planner that helps mothers and beginner cooks skip daily *"what should I cook?"* decision fatigue by turning available vegetables and dals into personalized regional meals.
 
