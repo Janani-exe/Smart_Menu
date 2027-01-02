@@ -49,7 +49,7 @@ No build step or package installation required:
 
 1. **Open `index.html`** directly in any modern browser (Chrome, Edge, Firefox, Safari), **or** serve it locally:
    ```bash
-   python3 -m http.server 4173
+    python3 -m http.server 4173
    ```
    Then open `http://localhost:4173`.
 2. Create your profile, choose your language, state/cuisine, and family favorites.
